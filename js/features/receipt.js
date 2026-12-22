@@ -336,9 +336,51 @@ export function printReceipt(data, tipe = "nota") {
 }
 
 
+export function buildReceiptDocument(data, tipe = "nota") {
+  const content = buildReceipt(data, tipe);
+  return `<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="https://oneprintservice.web.id/">
+<style>${PRINT_CSS}</style>
+</head>
+<body>
+<div id="print-container">${content}</div>
+</body>
+</html>`;
+}
+
 export async function printReceiptSmart(data, tipe = "nota") {
-  // Nota dan tanda terima tetap dokumen A5 untuk LaserJet.
-  // Jangan diarahkan ke thermal hanya karena Bridge label sedang aktif.
-  // Jalur thermal disediakan terpisah melalui printThermal() untuk label.
-  return printReceipt(data, tipe);
+  if (!window.confirm(`Kirim ${tipe === "nota" ? "invoice" : "tanda terima"} #${data?.nomor || "-"} ke printer server OnePrint?`)) {
+    return { cancelled: true };
+  }
+  try {
+    const { enqueueReceiptJob } = await import("./cloud-print.js?v=20261222-cloudprint-1");
+    const result = await enqueueReceiptJob(data, tipe, "print");
+    const toast = document.getElementById("toast");
+    if (toast) {
+      toast.textContent = result.queued
+        ? "Permintaan masuk antrean. Server belum merespons."
+        : "Perintah cetak diterima server.";
+      toast.classList.add("show");
+    }
+    return result;
+  } catch (error) {
+    const toast = document.getElementById("toast");
+    if (toast) {
+      toast.textContent = error?.message || "Gagal mengirim pekerjaan cetak.";
+      toast.classList.add("show");
+    }
+    throw error;
+  }
+}
+
+export async function exportReceiptPdf(data, tipe = "nota") {
+  if (!window.confirm(`Ekspor ${tipe === "nota" ? "invoice" : "tanda terima"} #${data?.nomor || "-"} ke PDF?`)) {
+    return { cancelled: true };
+  }
+  const { enqueueReceiptJob } = await import("./cloud-print.js?v=20261222-cloudprint-1");
+  return enqueueReceiptJob(data, tipe, "pdf");
 }
