@@ -373,7 +373,7 @@ export async function printReceiptSmart(data, tipe = "nota") {
       toast.textContent = error?.message || "Gagal mengirim pekerjaan cetak.";
       toast.classList.add("show");
     }
-    throw error;
+    return { ok: false, error: error?.message || "Gagal mengirim pekerjaan cetak." };
   }
 }
 
