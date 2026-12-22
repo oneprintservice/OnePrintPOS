@@ -1,0 +1,19 @@
+[Unit]
+Description=OnePrint Cloud Print Agent
+After=network-online.target cups.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=oneprint
+Group=lp
+WorkingDirectory=/opt/oneprint/cloud-print-agent
+EnvironmentFile=/etc/oneprint/cloud-print-agent.env
+ExecStart=/usr/bin/node /opt/oneprint/cloud-print-agent/agent.mjs
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
