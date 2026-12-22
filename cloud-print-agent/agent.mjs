@@ -86,6 +86,11 @@ async function renderPdf(request, jobId) {
 
   try {
     await page.setJavaScriptEnabled(false);
+    await page.route("**/*", route => {
+      const url = route.request().url();
+      if (url === "https://oneprintservice.web.id/assets/logos.png" || url.startsWith("data:")) return route.continue();
+      return route.abort();
+    });
     await page.setContent(withQr, { waitUntil: "networkidle", timeout: 30000 });
     await page.emulateMedia({ media: "print" });
     await page.evaluate(async () => {
