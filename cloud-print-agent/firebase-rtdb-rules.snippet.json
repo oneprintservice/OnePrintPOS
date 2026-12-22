@@ -1,0 +1,16 @@
+{
+  "printRequests": {
+    "$uid": {
+      "$jobId": {
+        "request": {
+          ".write": "auth != null && auth.uid == $uid && !data.exists()",
+          ".read": "auth != null && auth.uid == $uid",
+          ".validate": "newData.hasChildren(['kind', 'html', 'requestedBy', 'nomor']) && (newData.child('kind').val() == 'print' || newData.child('kind').val() == 'pdf') && newData.child('requestedBy').val() == $uid && newData.child('html').isString() && newData.child('html').val().length <= 524288"
+        },
+        "status": {
+          ".read": "auth != null && auth.uid == $uid"
+        }
+      }
+    }
+  }
+}

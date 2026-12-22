@@ -1,0 +1,13 @@
+{
+  "name": "oneprint-cloud-print-agent",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node agent.mjs" },
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "playwright": "^1.55.0",
+    "qrcode": "^1.5.4"
+  }
+}
