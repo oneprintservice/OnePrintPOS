@@ -6,7 +6,7 @@ import {
   listServices, getService, findServiceByCode, saveService, removeService,
   makeServiceNumber, stats, filterOperationalServices
 } from "./features/services.js?v=20261003-fix8";
-import { printReceipt, printReceiptSmart } from "./features/receipt.js?v=20261024-invoice-date-1";
+import { printReceipt, printReceiptSmart, exportReceiptPdf } from "./features/receipt.js?v=20261222-cloudprint-1";
 import { getUnit, saveUnit, getUnitHistory } from "./features/units.js";
 import { getPrinterConfig, savePrinterConfig, testPrinterBridge, printTestReceipt } from "./features/printer.js?v=20261005-premium2";
 import { createRestock, listRestocks, removeRestock } from "./features/restock.js?v=20261009-margin2";
@@ -1920,6 +1920,30 @@ function bind() {
     const data = await getService(state.editServiceKey);
     if (!data) return view.toast("Data servis tidak ditemukan", "error");
     await printReceiptSmart(data, "nota");
+  });
+
+  $("#export-note-pdf")?.addEventListener("click", async () => {
+    if (!state.editServiceKey) return view.toast("Buka servis tersimpan terlebih dahulu", "error");
+    try {
+      const data = await getService(state.editServiceKey);
+      if (!data) return view.toast("Data servis tidak ditemukan", "error");
+      const result = await exportReceiptPdf(data, "tanda-terima");
+      if (!result.cancelled) view.toast(result.queued ? "Ekspor PDF masuk antrean server." : "PDF siap diunduh.", "success");
+    } catch (error) {
+      view.toast(error.message || "Ekspor PDF gagal.", "error");
+    }
+  });
+
+  $("#export-invoice-pdf")?.addEventListener("click", async () => {
+    if (!state.editServiceKey) return view.toast("Buka servis tersimpan terlebih dahulu", "error");
+    try {
+      const data = await getService(state.editServiceKey);
+      if (!data) return view.toast("Data servis tidak ditemukan", "error");
+      const result = await exportReceiptPdf(data, "nota");
+      if (!result.cancelled) view.toast(result.queued ? "Ekspor PDF masuk antrean server." : "PDF siap diunduh.", "success");
+    } catch (error) {
+      view.toast(error.message || "Ekspor PDF gagal.", "error");
+    }
   });
 
   $("#delete-service").addEventListener("click", removeCurrentService);
